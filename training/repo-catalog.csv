@@ -1,0 +1,21 @@
+repo,component,owner,language,criticality,dependency
+orders-api,order intake,commerce,Python,high,catalog-api
+catalog-api,product lookup,commerce,Go,high,inventory-api
+inventory-api,stock service,supply,Java,high,warehouse-events
+checkout-web,checkout frontend,commerce,TypeScript,high,orders-api
+payments-adapter,payment integration,commerce,Java,critical,checkout-web
+customer-profile,customer data,identity,Go,high,identity-service
+identity-service,authentication,identity,Java,critical,customer-profile
+shipping-api,shipping estimates,fulfillment,Python,medium,warehouse-events
+warehouse-events,warehouse event stream,data-platform,Java,high,inventory-api
+notification-worker,notifications,platform,Go,medium,customer-profile
+search-indexer,search ingestion,data-platform,Python,medium,catalog-api
+search-api,product search,commerce,Go,medium,search-indexer
+admin-console,operations UI,platform,TypeScript,low,identity-service
+platform-charts,Kubernetes charts,platform,Helm,high,orders-api
+platform-infra,shared infrastructure,platform,Pulumi,critical,platform-charts
+stream-processing,Flink jobs,data-platform,Java,high,warehouse-events
+analytics-jobs,Spark jobs,data-platform,Python,medium,warehouse-events
+observability-config,monitoring and alerts,sre,Jsonnet,high,orders-api
+release-pipelines,delivery pipelines,release,Json,high,platform-charts
+developer-tooling,developer utilities,platform,Go,low,release-pipelines

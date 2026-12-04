@@ -1,0 +1,16 @@
+services:
+  splunk-hec-proxy:
+    image: alpine/socat:latest
+    command:
+      - TCP-LISTEN:8088,fork,reuseaddr
+      - TCP:splunk:8088
+    ports:
+      - "127.0.0.1:8088:8088"
+    restart: unless-stopped
+    networks:
+      - splunk
+
+networks:
+  splunk:
+    external: true
+    name: training_training

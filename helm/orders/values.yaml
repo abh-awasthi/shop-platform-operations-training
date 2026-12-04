@@ -1,0 +1,22 @@
+replicaCount: 1
+
+image:
+  repository: shop-orders-api
+  tag: training
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8080
+
+app:
+  ready: "true"
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 64Mi
+  limits:
+    cpu: 250m
+    memory: 128Mi

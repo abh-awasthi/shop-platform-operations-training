@@ -1,0 +1,6 @@
+name: shop-platform-training
+runtime:
+  name: python
+  options:
+    virtualenv: venv
+description: Optional AWS S3/IAM exercise; do not deploy without a disposable account.

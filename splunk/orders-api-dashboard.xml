@@ -1,0 +1,101 @@
+<form version="1.1">
+  <label>Orders API Operations</label>
+  <description>Request volume, HTTP outcomes, recent requests, and busiest routes.</description>
+  <fieldset submitButton="false">
+    <input type="time" token="time">
+      <label>Time range</label>
+      <default>
+        <earliest>-15m</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <chart>
+        <title>Requests per minute</title>
+        <search>
+          <query>index=main sourcetype=shop:orders
+| spath
+| timechart span=1m count</query>
+          <earliest>$time.earliest$</earliest>
+          <latest>$time.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisTitleX.text">Time</option>
+        <option name="charting.axisTitleY.text">Requests</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>HTTP response classes</title>
+        <search>
+          <query>index=main sourcetype=shop:orders
+| spath
+| rex field=message "\" (?&lt;status_code&gt;[1-5][0-9][0-9]) "
+| eval status_code=tonumber(status_code)
+| eval response_class=case(status_code&gt;=500, "5xx", status_code&gt;=400, "4xx", status_code&gt;=200, "2xx", true(), "other")
+| timechart span=1m count by response_class</query>
+          <earliest>$time.earliest$</earliest>
+          <latest>$time.latest$</latest>
+        </search>
+        <option name="charting.chart">line</option>
+        <option name="charting.axisTitleX.text">Time</option>
+        <option name="charting.axisTitleY.text">Requests</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <single>
+        <title>4xx responses in selected time range</title>
+        <search>
+          <query>index=main sourcetype=shop:orders
+| spath
+| rex field=message "\" (?&lt;status_code&gt;[1-5][0-9][0-9]) "
+| eval status_code=tonumber(status_code)
+| where status_code&gt;=400 AND status_code&lt;500
+| stats count</query>
+          <earliest>$time.earliest$</earliest>
+          <latest>$time.latest$</latest>
+        </search>
+        <option name="drilldown">none</option>
+      </single>
+    </panel>
+    <panel>
+      <table>
+        <title>Recent API requests</title>
+        <search>
+          <query>index=main sourcetype=shop:orders
+| spath
+| sort - _time
+| head 20
+| table _time level client message</query>
+          <earliest>$time.earliest$</earliest>
+          <latest>$time.latest$</latest>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Top request methods and paths</title>
+        <search>
+          <query>index=main sourcetype=shop:orders
+| spath
+| rex field=message "\"(?&lt;method&gt;[A-Z]+) (?&lt;path&gt;[^ ]+) "
+| stats count by method path
+| sort - count
+| head 10</query>
+          <earliest>$time.earliest$</earliest>
+          <latest>$time.latest$</latest>
+        </search>
+        <option name="count">10</option>
+        <option name="drilldown">none</option>
+      </table>
+    </panel>
+  </row>
+</form>

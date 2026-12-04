@@ -1,0 +1,6 @@
+name: shop-platform-docker-local
+runtime:
+  name: python
+  options:
+    virtualenv: venv
+description: Local Docker training project using Pulumi.

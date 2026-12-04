@@ -1,0 +1,19 @@
+# Python environments and generated files
+**/venv/
+**/venv-*/
+**/.venv/
+**/__pycache__/
+*.py[cod]
+
+# Local environment and credentials
+.env
+.env.*
+!.env.example
+
+# Pulumi local state, stack configuration, and generated environments
+**/.pulumi/
+**/Pulumi.*.yaml
+
+# OS/editor files and logs
+.DS_Store
+*.log

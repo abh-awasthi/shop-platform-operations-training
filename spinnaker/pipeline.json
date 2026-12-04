@@ -1,0 +1,65 @@
+{
+  "schema": "v2",
+  "name": "shop-orders-api-training",
+  "application": "shop-platform-training",
+  "description": "Training skeleton: bake, deploy, verify, then promote manually.",
+  "limitConcurrent": true,
+  "keepWaitingPipelines": false,
+  "stages": [
+    {
+      "name": "Deploy training",
+      "type": "deployManifest",
+      "refId": "deploy",
+      "requisiteStageRefIds": [],
+      "account": "REPLACE_WITH_TRAINING_KUBERNETES_ACCOUNT",
+      "cloudProvider": "kubernetes",
+      "source": "text",
+      "manifests": [
+        {
+          "apiVersion": "apps/v1",
+          "kind": "Deployment",
+          "metadata": {"name": "orders-api", "namespace": "training"},
+          "spec": {
+            "replicas": 1,
+            "selector": {"matchLabels": {"app": "orders-api"}},
+            "template": {
+              "metadata": {"labels": {"app": "orders-api"}},
+              "spec": {
+                "containers": [{
+                  "name": "orders-api",
+                  "image": "REPLACE_WITH_IMMUTABLE_IMAGE_REFERENCE",
+                  "ports": [{"containerPort": 8080}],
+                  "readinessProbe": {
+                    "httpGet": {"path": "/readyz", "port": 8080}
+                  }
+                }]
+              }
+            }
+          }
+        }
+      ],
+      "skipExpressionEvaluation": false
+    },
+    {
+      "name": "Verify rollout",
+      "type": "checkPreconditions",
+      "refId": "verify",
+      "requisiteStageRefIds": ["deploy"],
+      "preconditions": [{
+        "type": "expression",
+        "context": {
+          "expression": "${ #stage('Deploy training')['status'] == 'SUCCEEDED' }",
+          "failureMessage": "Deployment stage did not succeed"
+        }
+      }]
+    },
+    {
+      "name": "Manual promotion approval",
+      "type": "manualJudgment",
+      "refId": "approval",
+      "requisiteStageRefIds": ["verify"],
+      "instructions": "Check rollout health, logs, metrics, and rollback readiness before continuing."
+    }
+  ],
+  "triggers": []
+}

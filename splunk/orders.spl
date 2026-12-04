@@ -1,0 +1,17 @@
+/*
+ * Set the index/sourcetype to match your training Splunk environment.
+ * The application writes one JSON log line per HTTP request to stdout.
+ */
+
+index=training sourcetype=shop:orders
+| spath
+| timechart span=5m count by level
+
+/*
+ * Find error-level records and inspect the raw event:
+ * index=training sourcetype=shop:orders level=ERROR | table _time message client
+ *
+ * A simple traffic baseline:
+ * index=training sourcetype=shop:orders
+ * | timechart span=1m count
+ */

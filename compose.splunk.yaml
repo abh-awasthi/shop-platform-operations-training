@@ -1,0 +1,20 @@
+services:
+  splunk:
+    image: splunk/splunk:latest
+    platform: linux/amd64
+    profiles: ["splunk"]
+    environment:
+      SPLUNK_PASSWORD: ${SPLUNK_PASSWORD-}
+      SPLUNK_START_ARGS: --accept-license
+      SPLUNK_GENERAL_TERMS: --accept-sgt-current-at-splunk-com
+    ports:
+      - "127.0.0.1:8001:8000"
+    volumes:
+      - splunk-data:/opt/splunk/var
+      - ./splunk/savedsearches.conf:/opt/splunk/etc/apps/search/local/savedsearches.conf:ro
+    networks:
+      - training
+
+volumes:
+  splunk-data:
+    name: training-splunk-data

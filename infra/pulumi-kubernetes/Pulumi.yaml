@@ -1,0 +1,6 @@
+name: shop-platform-kubernetes-local
+runtime:
+  name: python
+  options:
+    virtualenv: venv
+description: Local Kubernetes training project using Pulumi.
