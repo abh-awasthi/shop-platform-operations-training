@@ -1,9 +1,11 @@
 # Pulumi and AWS Infrastructure as Code
 
 This guide explains how to use Pulumi with the optional sample in
-[`../infra/pulumi/`](../infra/pulumi/). The example creates one private AWS
-S3 bucket and a public-access block. It is deliberately small, but AWS APIs
-still create billable or account-visible resources and require credentials.
+[`../infra/pulumi/`](../infra/pulumi/). The AWS example manages a private S3
+bucket with security and data-management settings, a short-retention CloudWatch
+log group, and an SQS queue for asynchronous messages. AWS APIs create
+account-visible resources and may incur charges; versioned objects, SQS
+requests, and CloudWatch ingestion/storage are billable.
 
 > **Use an explicitly approved disposable AWS account or isolated sandbox.**
 > Do not run `pulumi up`, `destroy`, or refresh operations against a personal,
@@ -35,10 +37,10 @@ Pulumi is commonly used to provision and manage:
 - Reusable internal abstractions that expose approved parameters to application
   teams.
 
-The sample in this repository is intentionally small. It demonstrates a core
-workflow: declare an S3 bucket and public-access block, configure a required
-bucket name, preview planned changes, deploy, inspect outputs, and remove the
-resources safely.
+The sample in this repository demonstrates a core workflow: declare a private
+S3 bucket, apply security and versioning controls, create a CloudWatch log
+group and SQS queue, configure required and optional values, preview changes,
+deploy, inspect resources, and remove them safely.
 
 ### Why use Pulumi?
 
@@ -145,14 +147,28 @@ pulumi-aws>=6.0,<7.0
 The implementation is in
 [`../infra/pulumi/__main__.py`](../infra/pulumi/__main__.py). It:
 
-1. Reads `bucketName` from Pulumi configuration.
-2. Creates an `aws.s3.BucketV2` named `training-artifacts`.
-3. Sets `force_destroy=False`, so the bucket cannot be destroyed by Pulumi while
-   it contains objects.
-4. Adds `purpose=training` and `managed-by=pulumi` tags.
-5. Creates `aws.s3.BucketPublicAccessBlock` with public ACLs, policies, and
-   public-bucket access disabled.
-6. Exports the bucket name and ARN.
+1. Reads required `bucketName` and optional `environment` values from Pulumi
+   configuration.
+2. Creates an `aws.s3.BucketV2` named `training-artifacts` with
+   `force_destroy=False`, so Pulumi will not automatically remove objects to
+   empty the bucket during deletion.
+3. Creates an S3 public-access block, bucket-owner-enforced ownership,
+   server-side encryption, and versioning.
+4. Attaches a bucket policy that denies requests not using HTTPS.
+5. Creates an empty CloudWatch log group at `/training/orders-api` with
+   seven-day retention. The application is not configured to publish logs to
+   this group.
+6. Creates a standard SQS queue with SQS-managed encryption, one-day message
+   retention, a 30-second visibility timeout, and 10-second long polling.
+7. Adds training and environment tags and exports resource identifiers for
+   inspection.
+
+The program creates eight AWS resources. SQS has no instance to keep running,
+but requests and data transfer may be billable under current AWS pricing.
+Messages are retained for one day unless consumed and deleted sooner. Bucket
+versioning can increase S3 storage charges as older object versions accumulate.
+The CloudWatch log group has seven-day retention, but ingesting logs into
+CloudWatch can incur separate charges.
 
 The bucket name is required. It is not inferred or assigned from a random value.
 S3 bucket names are globally unique across AWS, so choose a unique value such
@@ -170,7 +186,7 @@ production service or include account IDs, customer names, or secrets.
 On macOS, install the CLIs with Homebrew, then confirm they are available:
 
 ```bash
-brew install pulumi awscli
+brew install pulumi awscli jq
 pulumi version
 aws --version
 python3 --version
@@ -210,7 +226,8 @@ recreate it unnecessarily.
 You also need:
 
 - An approved disposable AWS account.
-- Permission to create and delete S3 buckets and public-access-block resources.
+- Permission to create and manage the S3 bucket and its configuration resources,
+  the CloudWatch log group, and an SQS queue.
 - An AWS region selected in the current credential profile.
 - A confirmed Pulumi state backend.
 - Network access to the Pulumi backend and AWS APIs.
@@ -465,6 +482,17 @@ Do not use `pulumi config set --secret bucketName`. The bucket name is not a
 secret and should remain visible in configuration when it is useful for
 operations and review.
 
+Set an optional tag value. The program defaults to `training` if this setting
+is absent:
+
+```bash
+pulumi config set environment training-demo
+pulumi config get environment
+```
+
+Changing this value updates resource tags; it does not change the S3 bucket
+name or the CloudWatch log group name.
+
 If `<unique-suffix>` contains angle brackets, replace the placeholder and
 rerun the command literally. Verify that the bucket name is globally available
 only as part of an authorized AWS operation. A failed or existing bucket name
@@ -478,11 +506,17 @@ Preview before deployment:
 pulumi preview
 ```
 
-A preview shows the planned resource additions, updates, replacements, and
-exports. For this project, expect two resources:
+A preview shows planned additions, updates, replacements, deletions, and
+exports. For a fresh stack, expect eight resources:
 
-- `training-artifacts`: an S3 bucket.
-- `training-artifacts-public-access-block`: the S3 public-access block.
+- `training-artifacts`: the S3 bucket.
+- `training-artifacts-public-access-block`: blocks public access.
+- `training-artifacts-ownership-controls`: enforces bucket-owner ownership.
+- `training-artifacts-encryption`: enables S3-managed AES256 encryption.
+- `training-artifacts-versioning`: retains object versions.
+- `training-artifacts-tls-only-policy`: denies non-HTTPS requests.
+- `orders-api-log-group`: a CloudWatch log group with seven-day retention.
+- `orders-events-queue`: an encrypted standard SQS queue.
 
 Review:
 
@@ -490,12 +524,20 @@ Review:
 - Exact bucket name.
 - Whether the operation is `create`, `update`, `replace`, or `delete`.
 - Whether tags are correct.
-- Whether public access remains blocked.
+- Whether public access remains blocked and insecure transport is denied.
+- Whether versioning or encryption settings are enabled.
+- Whether the CloudWatch retention period is seven days.
 - Whether any resource is unexpectedly being replaced or removed.
 
 A preview is generated from the program and current state. It does not execute
 all provider behavior and does not prove that the AWS credentials or policies
 will succeed.
+
+If an older stack previously managed the optional EC2 example from an earlier
+version of this sample, review the migration preview carefully: Pulumi may
+propose deleting the EC2 instance and security group while creating the SQS
+queue. Do not approve that plan until you confirm those resources are safe to
+remove.
 
 ## 9. Inspect the Python program
 
@@ -511,9 +553,26 @@ Key points:
   is missing.
 - `bucket=bucket_name` requests the exact S3 bucket name.
 - `force_destroy=False` is a safety control against deleting a populated bucket.
-- `bucket.id` creates a Pulumi dependency from the access-block to the bucket.
-- Public access block properties all protect against public access.
-- The exports expose the resource name and ARN in stack outputs.
+- Passing `bucket.id` into each S3 configuration resource makes those
+  resources depend on the bucket.
+- Public access block properties block public ACLs and bucket policies.
+- Bucket-owner-enforced ownership disables ACL-based ownership differences.
+- AES256 server-side encryption protects new objects at rest; existing object
+  encryption is not retroactively changed by this setting.
+- Versioning retains prior object versions. This can aid recovery but adds
+  storage charges; deleting an object in a versioned bucket usually adds a
+  delete marker rather than removing all versions.
+- The bucket policy denies requests that use insecure transport. It does not
+  grant access; callers still need IAM permissions.
+- `environment` is a non-secret stack setting used for resource tags.
+- Exports expose selected names and identifiers through stack outputs.
+- The CloudWatch log group is only created as an empty destination; a log agent,
+  application integration, and IAM permissions would be needed to send logs.
+- The SQS queue uses SQS-managed encryption. Its URL and ARN are exported for
+  sending and receiving messages.
+- The SQS visibility timeout hides a received message temporarily while a
+  consumer processes it. A consumer must delete the message to prevent it from
+  becoming visible again after the timeout.
 
 Discuss this mapping with the operator before deployment: Pulumi's logical
 resource name, such as `training-artifacts`, is not necessarily the global AWS
@@ -540,18 +599,191 @@ pulumi stack output bucket_arn
 pulumi stack
 ```
 
-Verify externally that AWS reports the same resources and settings:
+Verify externally that AWS reports the same resources and settings. The
+commands are read-only and use the selected AWS profile and region:
 
 ```bash
 aws s3api get-public-access-block \
   --bucket "$(pulumi stack output bucket_name)"
 
+aws s3api get-bucket-ownership-controls \
+  --bucket "$(pulumi stack output bucket_name)"
+
+aws s3api get-bucket-encryption \
+  --bucket "$(pulumi stack output bucket_name)"
+
+aws s3api get-bucket-versioning \
+  --bucket "$(pulumi stack output bucket_name)"
+
+aws s3api get-bucket-policy-status \
+  --bucket "$(pulumi stack output bucket_name)"
+
 aws s3api get-bucket-location \
   --bucket "$(pulumi stack output bucket_name)"
+
+aws logs describe-log-groups \
+  --log-group-name-prefix /training/orders-api
 ```
 
 Use the AWS account and region identified before deployment. Do not publish
 bucket objects or add a bucket policy to expose the training bucket publicly.
+
+### Practice SQS queue operations
+
+The Pulumi program creates a standard SQS queue without provisioning an EC2
+instance, AMI, VPC, or subnet. Standard SQS queues provide asynchronous
+messaging: a producer sends a message, a consumer receives and processes it,
+then deletes it. Messages that are not deleted become visible again after the
+visibility timeout. Standard queues provide at-least-once delivery, so
+consumers should be safe to run more than once.
+
+The queue uses SQS-managed encryption, retains messages for one day, uses a
+30-second visibility timeout, and enables 10-second long polling. Its AWS name
+includes the Pulumi stack name to reduce collisions between training stacks.
+The queue has no policy that grants cross-account access. Use the same approved
+AWS profile and region used for Pulumi:
+
+```bash
+QUEUE_URL="$(pulumi stack output orders_queue_url)"
+printf '%s\n' "$QUEUE_URL"
+```
+
+Send a harmless training message:
+
+```bash
+aws sqs send-message \
+  --queue-url "$QUEUE_URL" \
+  --message-body '{"event":"training-order-created","order_id":"demo-001"}' \
+  --region "$AWS_REGION"
+```
+
+Receive one message. Save the response locally so the body and receipt handle
+come from the same receive operation:
+
+```bash
+RECEIVED="$(aws sqs receive-message \
+  --queue-url "$QUEUE_URL" \
+  --wait-time-seconds 10 \
+  --visibility-timeout 30 \
+  --max-number-of-messages 1 \
+  --output json \
+  --region "$AWS_REGION")"
+printf '%s\n' "$RECEIVED" | jq .
+```
+
+While the message is invisible, another receive may return no message. If the
+consumer fails to delete it, SQS makes it visible again after the timeout. For
+this lab, delete the received message using its receipt handle:
+
+```bash
+RECEIPT_HANDLE="$(printf '%s' "$RECEIVED" | jq -r '.Messages[0].ReceiptHandle // empty')"
+if [ -n "$RECEIPT_HANDLE" ]; then
+  aws sqs delete-message \
+    --queue-url "$QUEUE_URL" \
+    --receipt-handle "$RECEIPT_HANDLE" \
+    --region "$AWS_REGION"
+else
+  printf 'No message was received; nothing to delete.\n'
+fi
+```
+
+The receipt handle is specific to that receive operation; do not reuse an old
+receipt handle after receiving the message again. Avoid sending real customer
+data or secrets. SQS request volume and data transfer may be billable under
+current pricing.
+
+Check queue attributes and confirm the message was deleted:
+
+```bash
+aws sqs get-queue-attributes \
+  --queue-url "$QUEUE_URL" \
+  --attribute-names All \
+  --query 'Attributes.{ApproximateNumberOfMessages:ApproximateNumberOfMessages,VisibilityTimeout:VisibilityTimeout,MessageRetentionPeriod:MessageRetentionPeriod,SqsManagedSseEnabled:SqsManagedSseEnabled}' \
+  --output table \
+  --region "$AWS_REGION"
+```
+
+Expected: `ApproximateNumberOfMessages` should return to `0`; the queue should
+show the 30-second visibility timeout, 86400-second retention period, and
+SQS-managed encryption. Approximate queue counts can be eventually consistent.
+
+### Practice an in-place configuration update
+
+The `environment` setting is applied as a tag to the bucket and log group.
+Change it and inspect the planned diff:
+
+```bash
+pulumi config set environment training-demo
+pulumi preview --diff
+```
+
+Confirm that the plan updates tags without replacing the bucket or deleting
+other resources. If it proposes replacement or deletion, stop and investigate.
+After reviewing the diff, apply the update:
+
+```bash
+pulumi up --diff
+pulumi stack output environment
+```
+
+Restore the original tag value as another reviewed update:
+
+```bash
+pulumi config set environment training
+pulumi preview --diff
+pulumi up --diff
+```
+
+This demonstrates a common Pulumi operation cycle: edit config, preview,
+review, apply, and verify outputs.
+
+### Perform a small S3 object operation
+
+Only after the bucket is deployed and the account/profile is confirmed, create
+a harmless temporary text object:
+
+```bash
+printf 'Pulumi S3 training object\n' > /tmp/pulumi-training-object.txt
+BUCKET_NAME="$(pulumi stack output bucket_name)"
+aws s3 cp /tmp/pulumi-training-object.txt \
+  "s3://${BUCKET_NAME}/training/pulumi-training-object.txt"
+aws s3api head-object \
+  --bucket "$BUCKET_NAME" \
+  --key training/pulumi-training-object.txt
+aws s3api list-object-versions \
+  --bucket "$BUCKET_NAME" \
+  --prefix training/pulumi-training-object.txt
+```
+
+The `head-object` response includes a version ID because versioning is enabled.
+Uploading the same key again creates another version. A normal delete creates
+a delete marker; earlier versions remain stored and may continue to incur
+charges. Avoid repeated uploads and do not place real or sensitive data in this
+training bucket.
+
+For the deletion exercise, inspect the exact key and versions first:
+
+```bash
+aws s3api list-object-versions \
+  --bucket "$BUCKET_NAME" \
+  --prefix training/pulumi-training-object.txt
+```
+
+If the listing contains exactly the one temporary object version and no other
+versions or delete markers for that key, remove that exact version:
+
+```bash
+aws s3api delete-object \
+  --bucket "$BUCKET_NAME" \
+  --key training/pulumi-training-object.txt \
+  --version-id <EXACT_VERSION_ID_FROM_LISTING>
+```
+
+Replace the placeholder with the reported version ID. If you uploaded more
+than once or created delete markers, remove each matching version and marker
+one at a time using its exact ID. Do not use a broad recursive delete. Confirm
+the versions are gone before `pulumi destroy`; `force_destroy=False`
+intentionally prevents Pulumi from emptying the bucket automatically.
 
 ## 11. Practice read-only operations
 
@@ -695,6 +927,7 @@ Before destroying, confirm:
 - The stack name is the disposable training stack.
 - The bucket name matches the intended training bucket.
 - The bucket is empty.
+- The SQS queue contains no messages that need to be retained.
 - No objects, automation, or other workloads depend on the stack.
 - The bucket is not protected by an organizational policy.
 
@@ -712,7 +945,7 @@ Preview destruction:
 pulumi destroy --preview-only
 ```
 
-If the bucket is empty and no process depends on it:
+If the bucket is empty and the queue has no messages that need to be retained:
 
 ```bash
 pulumi destroy
@@ -762,6 +995,8 @@ Remove-Item -Recurse -Force .\infra\pulumi\venv
 | `BucketAlreadyExists` | Choose another globally unique name. Confirm it was not created by another stack. |
 | `No valid credential sources found` | Authenticate using the approved AWS SSO/profile or credential process, set `AWS_PROFILE` in the same terminal, then verify with `aws sts get-caller-identity`. Do not retry until this succeeds for the disposable account. |
 | AWS region error | Check `AWS_REGION`/`AWS_DEFAULT_REGION`, the selected profile, and provider configuration. |
+| `AccessDenied` on SQS | Confirm the identity has the required queue permissions and that the selected queue, account, and region are correct. |
+| Message appears again after receive | This is expected if it was not deleted before the visibility timeout expired. Receive it again and delete it using the latest receipt handle. |
 | State lock or concurrent update | Identify the active owner and wait or follow backend recovery; do not force it blindly. |
 | Preview has replacements | Inspect the changed property and avoid continuing if replacement would cause data loss. |
 | Refresh proposes deletion | Confirm the AWS resource was externally deleted or is visible in the account/region. |

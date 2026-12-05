@@ -87,7 +87,11 @@ incident note.
       a disposable AWS account/profile, setting a unique `bucketName`, and
       understanding the state backend. Review the diff before any `up`.
     - Discuss stack config/secrets, state locking, drift, recovery, and explicit
-      teardown. The example creates an S3 bucket and public-access block only.
+      teardown. The AWS sample adds S3 encryption, versioning, ownership,
+      public-access and TLS controls, a short-retention CloudWatch log group,
+      and an encrypted SQS queue.
+    - Send, receive, and delete a harmless SQS message. Explain visibility
+      timeout, long polling, message retention, and at-least-once delivery.
 13. **AWS basics**
     - Whiteboard IAM roles/policies, EC2, VPC/subnets/routes/security groups,
       S3, EKS, load balancers, and CloudWatch as an end-to-end request path.

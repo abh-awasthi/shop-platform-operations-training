@@ -212,7 +212,9 @@ impact analysis. It is not a set of actual repositories.
 - The sample Kubernetes manifests use a `training` namespace and one replica.
 - The Spinnaker pipeline is a teaching skeleton; its account, registry, artifact,
   and deployment details must be adapted to a disposable environment.
-- The Pulumi example provisions a single private S3 bucket only. It is not run by
-  CI or by `make`; review cost, permissions, and cleanup before deployment.
+- The Pulumi AWS example provisions a private S3 bucket with security controls
+  and a short-retention CloudWatch log group, plus an SQS queue for messaging.
+  It is not run by CI or by `make`; review cost, permissions, and cleanup
+  before deployment.
 - The API, dashboards, and policies are intentionally simplified. Use the labs
   to identify what would need to change before production use.
