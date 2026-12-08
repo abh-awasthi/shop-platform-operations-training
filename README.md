@@ -191,8 +191,9 @@ debugging module, follow the hands-on
 also include [Production Debugging and Incident Management](training/production-debugging-guide.md),
 [Spinnaker](training/spinnaker-guide.md), [Bash Scripting](training/bash-scripting-guide.md),
 [Splunk](training/splunk-guide.md), [Jsonnet / libsonnet](training/jsonnet-guide.md), and
-[Pulumi](training/pulumi-guide.md) guides. They provide a safe
-path for every topic in the curriculum, plus optional
+[Pulumi](training/pulumi-guide.md) and
+[AWS Basics](training/aws-basics-guide.md) guides. They provide a safe path
+for every topic in the curriculum, plus optional
 discussion/simulation exercises for Flink, Spark, Java, Go, Rust, Datadog, and
 multi-repository operations.
 

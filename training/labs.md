@@ -93,6 +93,7 @@ incident note.
     - Send, receive, and delete a harmless SQS message. Explain visibility
       timeout, long polling, message retention, and at-least-once delivery.
 13. **AWS basics**
+    - Follow the step-by-step [AWS Basics guide](aws-basics-guide.md).
     - Whiteboard IAM roles/policies, EC2, VPC/subnets/routes/security groups,
       S3, EKS, load balancers, and CloudWatch as an end-to-end request path.
     - Trace which identity provisions infrastructure versus which workload
