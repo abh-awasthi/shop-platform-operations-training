@@ -189,15 +189,17 @@ Kubernetes logs using [`scripts/forward_logs_to_splunk.py`](scripts/forward_logs
 Work through [the lab guide](training/labs.md) in order. For the Kubernetes
 debugging module, follow the hands-on
 [Kubernetes Debugging guide](training/kubernetes-debugging-guide.md). The labs
-also include guides for [K9s](training/k9s-guide.md),
-[Production Debugging and Incident Management](training/production-debugging-guide.md),
-[Spinnaker](training/spinnaker-guide.md), [Bash Scripting](training/bash-scripting-guide.md),
-[Splunk](training/splunk-guide.md), [Jsonnet / libsonnet](training/jsonnet-guide.md),
+also include guides for [K9s](training/k9s-guide.md), [Production Debugging and
+Incident Management](training/production-debugging-guide.md),
+[Spinnaker](training/spinnaker-guide.md),
+[Bash Scripting](training/bash-scripting-guide.md),
+[Splunk](training/splunk-guide.md),
+[Jsonnet / libsonnet](training/jsonnet-guide.md),
 [Pulumi](training/pulumi-guide.md), [AWS Basics](training/aws-basics-guide.md),
-[Python](training/python-guide.md), and
-[Authentication & Authorization](training/authentication-authorization-guide.md).
-They provide a safe path for every
-topic in the curriculum, plus optional
+[Python](training/python-guide.md),
+[Authentication & Authorization](training/authentication-authorization-guide.md),
+and [Prometheus](training/prometheus-guide.md). They provide a safe path for
+every topic in the curriculum, plus optional
 discussion/simulation exercises for Flink, Spark, Java, Go, Rust, Datadog, and
 multi-repository operations.
 

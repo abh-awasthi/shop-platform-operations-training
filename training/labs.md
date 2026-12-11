@@ -114,10 +114,12 @@ incident note.
     - Distinguish Kubernetes RBAC from application end-user authentication and
       design API token validation and resource authorization tests.
 16. **Prometheus**
-    - Scrape the API using `monitoring/prometheus.yml`; query
-      `orders_created_total` and `increase(http_errors_total[5m])`.
-    - Explain counter resets, scrape targets, labels/cardinality, and why this
-      demo has no latency histogram.
+    - Follow the complete [Prometheus install and integration guide](prometheus-guide.md).
+    - Run the API and Prometheus with Docker Compose; confirm the target is UP,
+      generate valid and invalid requests, and query the counters with PromQL.
+    - Stop the API container briefly, observe scrape failure, restore it, and
+      explain counter resets, labels/cardinality, and the missing latency
+      histogram.
 17. **Grafana**
     - Import `monitoring/grafana-dashboard.json`, configure a Prometheus source,
       and verify each panel returns data. Add a panel and a simple alert rule.
