@@ -17,6 +17,8 @@ incident note.
      Change a Role rule in a scratch copy, recheck, and restore least privilege.
 2. **Kubernetes debugging**
    - Follow the step-by-step [Kubernetes Debugging guide](kubernetes-debugging-guide.md).
+   - Follow the [K9s guide and lab](k9s-guide.md) to inspect the local workload
+     in read-only mode, observe a readiness failure, and verify recovery.
    - Set `APP_READY` to `false` in the ConfigMap and observe pod readiness and
      Service endpoints. Inspect `describe`, events, and logs; restore it to true.
    - In a scratch deployment, use a deliberately invalid image tag to produce
@@ -99,14 +101,18 @@ incident note.
     - Trace which identity provisions infrastructure versus which workload
       identity accesses AWS. Never place long-lived credentials in a pod.
 14. **Python**
+    - Follow the step-by-step [Python guide](python-guide.md).
     - Trace request parsing and validation in `app/main.py`; run tests, introduce
       a failing input case, and use the standard-library debugger/logs to locate
       the behavior. Explain why this demo's in-memory list is not durable.
 15. **Authentication and authorization**
-    - Explain human identity, Kubernetes RBAC, ServiceAccounts, workload
-      identity, tokens, and application authorization as distinct layers.
-    - Use `kubectl auth can-i` to test the sample identity. Propose how to add
-      API authentication without logging or exposing tokens.
+    - Follow the detailed [Authentication & Authorization guide](authentication-authorization-guide.md).
+    - Inspect the `orders-api` ServiceAccount, Role, and RoleBinding; use
+      `kubectl auth can-i` to verify its exact permissions.
+    - In a disposable local cluster, add and remove the guide's temporary
+      namespace-scoped ConfigMap list permission; verify cleanup.
+    - Distinguish Kubernetes RBAC from application end-user authentication and
+      design API token validation and resource authorization tests.
 16. **Prometheus**
     - Scrape the API using `monitoring/prometheus.yml`; query
       `orders_created_total` and `increase(http_errors_total[5m])`.

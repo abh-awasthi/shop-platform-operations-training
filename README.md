@@ -2,8 +2,9 @@
 
 A small, local-first training project for learning how to build, deploy, monitor,
 and troubleshoot a service-oriented platform. The runnable core is a dependency-
-free Python order API. The Kubernetes, Helm, Jsonnet, CI, Spinnaker, monitoring,
-Splunk, and Pulumi examples provide realistic practice material around that API.
+free Python order API. The Kubernetes, K9s, Helm, Jsonnet, CI, Spinnaker,
+monitoring, Splunk, and Pulumi examples provide realistic practice material
+around that API.
 
 > **Training environment only.** Examples are intentionally small and are not
 > production-ready. In particular, the API stores data in memory and has no
@@ -188,12 +189,15 @@ Kubernetes logs using [`scripts/forward_logs_to_splunk.py`](scripts/forward_logs
 Work through [the lab guide](training/labs.md) in order. For the Kubernetes
 debugging module, follow the hands-on
 [Kubernetes Debugging guide](training/kubernetes-debugging-guide.md). The labs
-also include [Production Debugging and Incident Management](training/production-debugging-guide.md),
+also include guides for [K9s](training/k9s-guide.md),
+[Production Debugging and Incident Management](training/production-debugging-guide.md),
 [Spinnaker](training/spinnaker-guide.md), [Bash Scripting](training/bash-scripting-guide.md),
-[Splunk](training/splunk-guide.md), [Jsonnet / libsonnet](training/jsonnet-guide.md), and
-[Pulumi](training/pulumi-guide.md) and
-[AWS Basics](training/aws-basics-guide.md) guides. They provide a safe path
-for every topic in the curriculum, plus optional
+[Splunk](training/splunk-guide.md), [Jsonnet / libsonnet](training/jsonnet-guide.md),
+[Pulumi](training/pulumi-guide.md), [AWS Basics](training/aws-basics-guide.md),
+[Python](training/python-guide.md), and
+[Authentication & Authorization](training/authentication-authorization-guide.md).
+They provide a safe path for every
+topic in the curriculum, plus optional
 discussion/simulation exercises for Flink, Spark, Java, Go, Rust, Datadog, and
 multi-repository operations.
 
