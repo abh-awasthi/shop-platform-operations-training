@@ -6,22 +6,61 @@
   "schemaVersion": 39,
   "version": 1,
   "refresh": "15s",
+  "time": {"from": "now-1h", "to": "now"},
   "panels": [
     {
       "id": 1,
-      "title": "Orders accepted",
+      "title": "Orders accepted (last 5m)",
       "type": "timeseries",
-      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-      "targets": [{"expr": "increase(orders_created_total[5m])", "legendFormat": "orders"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Estimated number of accepted orders during each 5-minute window.",
+      "targets": [{"expr": "increase(orders_created_total{job=\"orders-api\"}[5m])", "legendFormat": "orders"}],
       "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0}
     },
     {
       "id": 2,
-      "title": "HTTP errors",
+      "title": "HTTP errors (last 5m)",
       "type": "timeseries",
-      "datasource": {"type": "prometheus", "uid": "${DS_PROMETHEUS}"},
-      "targets": [{"expr": "increase(http_errors_total[5m])", "legendFormat": "errors"}],
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Estimated number of HTTP error responses during each 5-minute window.",
+      "targets": [{"expr": "increase(http_errors_total{job=\"orders-api\"}[5m])", "legendFormat": "errors"}],
       "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0}
+    },
+    {
+      "id": 3,
+      "title": "Orders API scrape status",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "1 means Prometheus scraped the target successfully; 0 means the scrape failed.",
+      "targets": [{"expr": "up{job=\"orders-api\"}", "legendFormat": "up"}],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}
+          ],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 8}
+    },
+    {
+      "id": 4,
+      "title": "HTTP error rate",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Per-second rate of HTTP errors, averaged over 5 minutes.",
+      "targets": [{"expr": "rate(http_errors_total{job=\"orders-api\"}[5m])", "legendFormat": "errors/sec"}],
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "gridPos": {"h": 5, "w": 18, "x": 6, "y": 8}
     }
   ]
 }

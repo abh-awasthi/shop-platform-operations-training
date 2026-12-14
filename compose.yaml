@@ -32,5 +32,22 @@ services:
     networks:
       - training
 
+  grafana:
+    image: grafana/grafana:11.2.0
+    environment:
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "127.0.0.1:3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
+      - ./monitoring/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
+      - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/orders-api.json:ro
+    networks:
+      - training
+
 networks:
   training:
+
+volumes:
+  grafana-data:

@@ -121,8 +121,12 @@ incident note.
       explain counter resets, labels/cardinality, and the missing latency
       histogram.
 17. **Grafana**
-    - Import `monitoring/grafana-dashboard.json`, configure a Prometheus source,
-      and verify each panel returns data. Add a panel and a simple alert rule.
+    - Follow the end-to-end [Grafana guide](grafana-guide.md) to start Grafana,
+      Prometheus, and the API with Docker Compose.
+    - Verify the provisioned Prometheus datasource and dashboard. Generate
+      valid/invalid orders, explain the four panels, and add a stat panel.
+    - Diagnose a scrape outage and discuss alert-rule evaluation versus
+      notification delivery.
 18. **Networking**
     - Trace DNS lookup, TCP connection, HTTP request, TLS termination, and
       load-balancer routing. Use `curl -v`, `dig`, `ss`, and `kubectl get svc`

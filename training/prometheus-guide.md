@@ -69,8 +69,8 @@ Review the two files before starting services:
 
 - [`../monitoring/prometheus.yml`](../monitoring/prometheus.yml) defines a
   15-second scrape interval and the `orders-api` job.
-- [`../compose.yaml`](../compose.yaml) starts the app and Prometheus on the
-  same Docker network and publishes ports 8080 and 9090 to the host.
+- [`../compose.yaml`](../compose.yaml) starts the app, Prometheus, and Grafana
+  on the same Docker network and publishes ports 8080, 9090, and 3000 locally.
 
 The relevant scrape config is:
 
@@ -104,8 +104,8 @@ docker compose up --build -d
 docker compose ps
 ```
 
-The first run downloads the Prometheus image and builds the API image. Wait
-until the API is healthy:
+The first run downloads the Prometheus and Grafana images and builds the API
+image. Wait until the API is healthy:
 
 ```bash
 docker compose ps
@@ -358,7 +358,9 @@ docker compose down
 
 This Compose setup does not declare a persistent Prometheus data volume, so
 local time-series data is disposable and may be lost when the container is
-removed. Docker images remain cached. No cloud resources are created.
+removed. Grafana's local database is kept in the `grafana-data` volume. Use
+`docker compose down -v` only if you intend to delete that local Grafana state
+as well. Docker images remain cached. No cloud resources are created.
 
 ## Completion checklist
 

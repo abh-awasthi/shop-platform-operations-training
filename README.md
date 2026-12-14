@@ -60,7 +60,7 @@ set up Kubernetes for this first demo.
    docker compose version
    ```
 
-4. Build the image and start the app and Prometheus:
+4. Build the image and start the app, Prometheus, and Grafana:
 
    ```powershell
    docker compose up --build -d
@@ -68,7 +68,9 @@ set up Kubernetes for this first demo.
    ```
 
    The first build downloads the Python base image and may take a few minutes.
-   The app is exposed on port `8080`; Prometheus is exposed on port `9090`.
+   The app is on port `8080`, Prometheus on port `9090`, and Grafana on port
+   `3000`. Follow the [Grafana guide](training/grafana-guide.md) for dashboard
+   setup.
 
 5. Check the app from PowerShell:
 
@@ -103,14 +105,15 @@ set up Kubernetes for this first demo.
    ```
 
    Press **Ctrl+C** to stop following logs; containers continue running. Stop
-   the app and Prometheus with:
+   the    Compose services with:
 
    ```powershell
    docker compose down
    ```
 
-If port `8080` or `9090` is already in use, stop the other service using that
-port or change the corresponding host-side port mapping in `compose.yaml`.
+If port `8080`, `9090`, or `3000` is already in use, stop the other service
+using that port or change the corresponding host-side port mapping in
+`compose.yaml`.
 Orders are kept in app memory and disappear when the container restarts.
 
 ### Optional local Kubernetes cluster
@@ -139,12 +142,11 @@ docker compose up --build
 ```
 
 The API is available at `http://localhost:8080`; Prometheus is at
-`http://localhost:9090`. The sample scrape config is in
-[`monitoring/prometheus.yml`](monitoring/prometheus.yml). Docker Compose does
-not start Grafana; import
-[`monitoring/grafana-dashboard.json`](monitoring/grafana-dashboard.json) into a
-local Grafana and configure the Prometheus data source as `http://prometheus:9090`
-when Grafana shares the Compose network, or `http://localhost:9090` otherwise.
+`http://localhost:9090`; Grafana is at `http://localhost:3000`. The sample
+scrape config is in [`monitoring/prometheus.yml`](monitoring/prometheus.yml).
+Compose provisions Grafana's Prometheus datasource and example dashboard. Follow
+the [Grafana guide](training/grafana-guide.md) for login, dashboard, and lab
+instructions.
 
 To start the optional local Splunk demo, first read and accept the current
 Splunk license and General Terms as described in
@@ -198,8 +200,9 @@ Incident Management](training/production-debugging-guide.md),
 [Pulumi](training/pulumi-guide.md), [AWS Basics](training/aws-basics-guide.md),
 [Python](training/python-guide.md),
 [Authentication & Authorization](training/authentication-authorization-guide.md),
-and [Prometheus](training/prometheus-guide.md). They provide a safe path for
-every topic in the curriculum, plus optional
+[Prometheus](training/prometheus-guide.md), and
+[Grafana](training/grafana-guide.md). They provide a safe path for every topic
+in the curriculum, plus optional
 discussion/simulation exercises for Flink, Spark, Java, Go, Rust, Datadog, and
 multi-repository operations.
 
