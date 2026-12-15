@@ -141,12 +141,13 @@ ConfigMap, restart the Deployment to apply changed environment variables:
 docker compose up --build
 ```
 
-The API is available at `http://localhost:8080`; Prometheus is at
-`http://localhost:9090`; Grafana is at `http://localhost:3000`. The sample
-scrape config is in [`monitoring/prometheus.yml`](monitoring/prometheus.yml).
-Compose provisions Grafana's Prometheus datasource and example dashboard. Follow
-the [Grafana guide](training/grafana-guide.md) for login, dashboard, and lab
-instructions.
+The API is available at `http://localhost:8080`; Java metrics demo at
+`http://localhost:8081`; Prometheus at `http://localhost:9090`; and Grafana at
+`http://localhost:3000`. The sample scrape config is in
+[`monitoring/prometheus.yml`](monitoring/prometheus.yml). Compose provisions
+Grafana's Prometheus datasource and dashboards. Follow the [Grafana guide](training/grafana-guide.md)
+and [Java metrics and alerts guide](training/java-grafana-guide.md) for setup
+and hands-on exercises.
 
 To start the optional local Splunk demo, first read and accept the current
 Splunk license and General Terms as described in
@@ -200,10 +201,10 @@ Incident Management](training/production-debugging-guide.md),
 [Pulumi](training/pulumi-guide.md), [AWS Basics](training/aws-basics-guide.md),
 [Python](training/python-guide.md),
 [Authentication & Authorization](training/authentication-authorization-guide.md),
-[Prometheus](training/prometheus-guide.md), and
-[Grafana](training/grafana-guide.md). They provide a safe path for every topic
-in the curriculum, plus optional
-discussion/simulation exercises for Flink, Spark, Java, Go, Rust, Datadog, and
+[Prometheus](training/prometheus-guide.md), [Grafana](training/grafana-guide.md),
+and [Java metrics, dashboards, and alerts](training/java-grafana-guide.md).
+They provide a safe path for every topic in the curriculum, plus optional
+discussion/simulation exercises for Flink, Spark, Go, Rust, Datadog, and
 multi-repository operations.
 
 The intended pattern is:

@@ -1,0 +1,49 @@
+groups:
+  - name: java-app-training
+    rules:
+      - alert: JavaMetricsTargetDown
+        expr: up{job="java-metrics"} == 0
+        for: 30s
+        labels:
+          severity: critical
+        annotations:
+          summary: Java metrics demo is not scrapeable
+          description: Prometheus has failed to scrape the Java demo for 30 seconds.
+
+      - alert: JavaAppHighErrorRate
+        expr: |
+          (
+            sum(rate(training_http_requests_total{job="java-metrics",status="500"}[5m]))
+            /
+            sum(rate(training_http_requests_total{job="java-metrics"}[5m]))
+          ) > 0.20
+          and
+          sum(rate(training_http_requests_total{job="java-metrics"}[5m])) > 0.10
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Java demo HTTP error rate is above 20%
+          description: More than 20% of Java demo requests have failed for at least one minute.
+
+      - alert: JavaAppHighP95Latency
+        expr: |
+          histogram_quantile(
+            0.95,
+            sum by (le) (rate(training_http_request_duration_seconds_bucket{job="java-metrics"}[5m]))
+          ) > 0.75
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: Java demo p95 latency is above 750ms
+          description: The estimated 5-minute p95 Java request duration has exceeded 750ms.
+
+      - alert: JavaDemoQueueDepthHigh
+        expr: training_demo_queue_depth{job="java-metrics"} > 50
+        for: 30s
+        labels:
+          severity: warning
+        annotations:
+          summary: Java demo queue depth is high
+          description: The synthetic Java demo queue depth has remained above 50 for 30 seconds.

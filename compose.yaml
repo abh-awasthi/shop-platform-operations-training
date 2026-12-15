@@ -29,6 +29,18 @@ services:
       - "9090:9090"
     volumes:
       - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./monitoring/alert-rules.yml:/etc/prometheus/alert-rules.yml:ro
+    networks:
+      - training
+
+  java-metrics:
+    build:
+      context: ./java-metrics
+    ports:
+      - "127.0.0.1:8081:8081"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
     networks:
       - training
 
@@ -43,6 +55,7 @@ services:
       - ./monitoring/grafana/provisioning/datasources/prometheus.yml:/etc/grafana/provisioning/datasources/prometheus.yml:ro
       - ./monitoring/grafana/provisioning/dashboards/dashboards.yml:/etc/grafana/provisioning/dashboards/dashboards.yml:ro
       - ./monitoring/grafana-dashboard.json:/var/lib/grafana/dashboards/orders-api.json:ro
+      - ./monitoring/java-app-dashboard.json:/var/lib/grafana/dashboards/java-app.json:ro
     networks:
       - training
 

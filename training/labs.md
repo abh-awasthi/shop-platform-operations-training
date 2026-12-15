@@ -123,6 +123,8 @@ incident note.
 17. **Grafana**
     - Follow the end-to-end [Grafana guide](grafana-guide.md) to start Grafana,
       Prometheus, and the API with Docker Compose.
+    - Use the hands-on [Java metrics, dashboards, and alerts guide](java-grafana-guide.md)
+      to explore JVM metrics, synthetic traffic, and Prometheus alert states.
     - Verify the provisioned Prometheus datasource and dashboard. Generate
       valid/invalid orders, explain the four panels, and add a stat panel.
     - Diagnose a scrape outage and discuss alert-rule evaluation versus
@@ -141,9 +143,9 @@ incident note.
 20. **Apache Spark**: inspect a sample Spark UI or captured event log. Identify
     driver vs executor failures, skew, shuffle pressure, and memory symptoms;
     propose evidence-based changes rather than raising memory blindly.
-21. **Java**: inspect an existing service's exception and stack trace, identify
-    the first application frame, then relate JVM heap, GC, and thread behavior
-    to the observed symptom.
+21. **Java**: follow the [Java metrics and Grafana guide](java-grafana-guide.md)
+    to inspect a small Java HTTP service, use JVM/request metrics, trigger
+    synthetic errors and latency, and investigate Prometheus alert states.
 22. **Go**: read a small HTTP handler or dependency client, trace returned
     errors and context cancellation, and explain how a goroutine leak appears.
 23. **Rust**: read a Result/Option-based handler, trace error propagation with

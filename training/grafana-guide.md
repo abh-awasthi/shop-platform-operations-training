@@ -1,9 +1,12 @@
 # Grafana: Install, Connect Prometheus, and Build Dashboards
 
 This guide sets up Grafana alongside the repository's existing Prometheus and
-orders API containers. It provisions the Prometheus datasource and an example
+orders API containers. It provisions the Prometheus datasource and orders
 dashboard automatically, then walks through making requests, reading panels,
-building another panel, and stopping the local lab.
+building another panel, and stopping the local lab. The same Compose stack also
+provisions a Java metrics dashboard; use the
+[Java metrics, dashboards, and alerts guide](java-grafana-guide.md) for its
+synthetic workload and alert exercises.
 
 > **Local lab only:** Grafana, Prometheus, and the sample API are not configured
 > for production security. Grafana is bound to the local machine on port 3000;
@@ -64,8 +67,8 @@ For alternative installation methods, see the
 
 The relevant files are:
 
-- [`../compose.yaml`](../compose.yaml): runs the API, Prometheus, and Grafana
-  on one private Docker Compose network.
+- [`../compose.yaml`](../compose.yaml): runs the API, Java metrics demo,
+  Prometheus, and Grafana on one private Docker Compose network.
 - [`../monitoring/prometheus.yml`](../monitoring/prometheus.yml): tells
   Prometheus to scrape `orders-api:8080/metrics`.
 - [`../monitoring/grafana/provisioning/datasources/prometheus.yml`](../monitoring/grafana/provisioning/datasources/prometheus.yml):
@@ -74,6 +77,10 @@ The relevant files are:
   tells Grafana where to load provisioned dashboards.
 - [`../monitoring/grafana-dashboard.json`](../monitoring/grafana-dashboard.json):
   defines the example dashboard and its panels.
+- [`../monitoring/java-app-dashboard.json`](../monitoring/java-app-dashboard.json):
+  defines the Java metrics dashboard. Follow the
+  [Java metrics guide](java-grafana-guide.md) for its synthetic traffic and
+  alert exercises.
 
 The datasource URL is `http://prometheus:9090`, not `http://localhost:9090`.
 Grafana runs in a container, so `localhost` inside Grafana would mean the

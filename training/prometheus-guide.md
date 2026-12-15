@@ -104,8 +104,8 @@ docker compose up --build -d
 docker compose ps
 ```
 
-The first run downloads the Prometheus and Grafana images and builds the API
-image. Wait until the API is healthy:
+The first run downloads the Prometheus, Grafana, and Java demo images and
+builds the API image. Wait until the API is healthy:
 
 ```bash
 docker compose ps

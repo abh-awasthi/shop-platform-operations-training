@@ -1,0 +1,109 @@
+{
+  "id": null,
+  "title": "Java App Training - Metrics and Alerts",
+  "tags": ["training", "java"],
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "time": {"from": "now-15m", "to": "now"},
+  "panels": [
+    {
+      "id": 1,
+      "title": "Java target",
+      "type": "stat",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "1 means Prometheus can scrape the Java demo; 0 means the scrape failed.",
+      "targets": [{"expr": "up{job=\"java-metrics\"}", "legendFormat": "target"}],
+      "options": {
+        "colorMode": "background",
+        "graphMode": "none",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "reduceOptions": {"calcs": ["lastNotNull"], "fields": "", "values": false},
+        "textMode": "auto"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [{"type": "value", "options": {"0": {"text": "DOWN", "color": "red"}, "1": {"text": "UP", "color": "green"}}}],
+          "thresholds": {"mode": "absolute", "steps": [{"color": "red", "value": null}, {"color": "green", "value": 1}]}
+        },
+        "overrides": []
+      },
+      "gridPos": {"h": 5, "w": 6, "x": 0, "y": 0}
+    },
+    {
+      "id": 2,
+      "title": "Java HTTP request rate",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Synthetic and manually-triggered Java demo requests per second, grouped by response status.",
+      "targets": [{"expr": "sum by (status) (rate(training_http_requests_total{job=\"java-metrics\"}[2m]))", "legendFormat": "{{status}}"}],
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 18, "x": 6, "y": 0}
+    },
+    {
+      "id": 3,
+      "title": "Java HTTP error ratio",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Fraction of measured demo requests returning HTTP 500.",
+      "targets": [{"expr": "sum(rate(training_http_requests_total{job=\"java-metrics\",status=\"500\"}[5m])) / sum(rate(training_http_requests_total{job=\"java-metrics\"}[5m]))", "legendFormat": "error ratio"}],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 5}
+    },
+    {
+      "id": 4,
+      "title": "Request duration p50 / p95",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Histogram-derived request-duration quantiles. Demo-only data; small sample counts make quantiles approximate.",
+      "targets": [
+        {"expr": "histogram_quantile(0.50, sum by (le) (rate(training_http_request_duration_seconds_bucket{job=\"java-metrics\"}[5m])))", "legendFormat": "p50"},
+        {"expr": "histogram_quantile(0.95, sum by (le) (rate(training_http_request_duration_seconds_bucket{job=\"java-metrics\"}[5m])))", "legendFormat": "p95"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "s"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 5}
+    },
+    {
+      "id": 5,
+      "title": "JVM heap used",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Java Runtime heap usage as a fraction of the configured maximum heap.",
+      "targets": [{"expr": "training_jvm_memory_used_bytes{job=\"java-metrics\",area=\"heap\"} / training_jvm_memory_max_bytes{job=\"java-metrics\",area=\"heap\"}", "legendFormat": "heap used"}],
+      "fieldConfig": {"defaults": {"unit": "percentunit", "min": 0, "max": 1}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 13}
+    },
+    {
+      "id": 6,
+      "title": "Live JVM threads",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Live platform threads reported by the JVM.",
+      "targets": [{"expr": "training_jvm_threads_live{job=\"java-metrics\"}", "legendFormat": "threads"}],
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 13}
+    },
+    {
+      "id": 7,
+      "title": "Synthetic queue depth",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Demo-only queue gauge. Trigger the queue scenario to keep it above 50 and fire the training alert.",
+      "targets": [{"expr": "training_demo_queue_depth{job=\"java-metrics\"}", "legendFormat": "queued"}],
+      "fieldConfig": {"defaults": {"unit": "short"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 0, "y": 21}
+    },
+    {
+      "id": 8,
+      "title": "Synthetic events",
+      "type": "timeseries",
+      "datasource": {"type": "prometheus", "uid": "prometheus"},
+      "description": "Synthetic successful and failed demo events per second.",
+      "targets": [{"expr": "sum by (result) (rate(training_demo_events_total{job=\"java-metrics\"}[2m]))", "legendFormat": "{{result}}"}],
+      "fieldConfig": {"defaults": {"unit": "reqps"}, "overrides": []},
+      "gridPos": {"h": 8, "w": 12, "x": 12, "y": 21}
+    }
+  ]
+}
