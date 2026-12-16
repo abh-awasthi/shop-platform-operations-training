@@ -202,9 +202,11 @@ Incident Management](training/production-debugging-guide.md),
 [Python](training/python-guide.md),
 [Authentication & Authorization](training/authentication-authorization-guide.md),
 [Prometheus](training/prometheus-guide.md), [Grafana](training/grafana-guide.md),
-and [Java metrics, dashboards, and alerts](training/java-grafana-guide.md).
+[Java metrics, dashboards, and alerts](training/java-grafana-guide.md),
+[Networking](training/networking-guide.md), and
+[Apache Flink](training/flink-guide.md).
 They provide a safe path for every topic in the curriculum, plus optional
-discussion/simulation exercises for Flink, Spark, Go, Rust, Datadog, and
+discussion/simulation exercises for Spark, Go, Rust, Datadog, and
 multi-repository operations.
 
 The intended pattern is:

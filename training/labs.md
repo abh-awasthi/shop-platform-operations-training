@@ -130,16 +130,20 @@ incident note.
     - Diagnose a scrape outage and discuss alert-rule evaluation versus
       notification delivery.
 18. **Networking**
-    - Trace DNS lookup, TCP connection, HTTP request, TLS termination, and
-      load-balancer routing. Use `curl -v`, `dig`, `ss`, and `kubectl get svc`
-      to localize failures by layer.
+    - Follow the hands-on [Networking guide](networking-guide.md) to trace
+      DNS, TCP, HTTP/HTTPS, ports, Docker networking, and load balancing.
+    - Stop and restore the Java metrics demo; identify the failing layer using
+      curl, container DNS/TCP checks, Prometheus targets, and service state.
+    - Inspect a Kubernetes Service selector and endpoints if a local cluster
+      is available; distinguish internal ClusterIP from external ingress.
 
 ## Priority 3 — project-specific and scale-out
 
-19. **Apache Flink**: use a disposable Flink environment or explain a provided
-    job's checkpoints/savepoints, restart strategy, backpressure, and state
-    compatibility. Practice reading task-manager/job-manager logs; do not use
-    the order API as a real Flink source.
+19. **Apache Flink**: follow the hands-on
+    [Flink guide](flink-guide.md) to start a local cluster, submit a streaming
+    example, inspect checkpoints, create/restore a savepoint, and observe
+    TaskManager recovery and backpressure. Do not use the order API as a
+    Flink source.
 20. **Apache Spark**: inspect a sample Spark UI or captured event log. Identify
     driver vs executor failures, skew, shuffle pressure, and memory symptoms;
     propose evidence-based changes rather than raising memory blindly.

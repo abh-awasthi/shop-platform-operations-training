@@ -1,0 +1,56 @@
+services:
+  jobmanager:
+    build:
+      context: .
+    image: shop-flink-training:2.1.1
+    command: jobmanager
+    ports:
+      - "127.0.0.1:8082:8081"
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        execution.checkpointing.interval: 10 s
+        execution.checkpointing.min-pause: 5 s
+        execution.checkpointing.timeout: 60 s
+        execution.checkpointing.max-concurrent-checkpoints: 1
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+        execution.checkpointing.dir: file:///opt/flink/state/checkpoints
+        state.savepoints.dir: file:///opt/flink/state/savepoints
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 10
+        restart-strategy.fixed-delay.delay: 5 s
+    volumes:
+      - flink-state:/opt/flink/state
+    networks:
+      - flink-training
+
+  taskmanager:
+    image: shop-flink-training:2.1.1
+    command: taskmanager
+    depends_on:
+      - jobmanager
+    environment:
+      FLINK_PROPERTIES: |
+        jobmanager.rpc.address: jobmanager
+        taskmanager.numberOfTaskSlots: 2
+        execution.checkpointing.interval: 10 s
+        execution.checkpointing.min-pause: 5 s
+        execution.checkpointing.timeout: 60 s
+        execution.checkpointing.max-concurrent-checkpoints: 1
+        execution.checkpointing.externalized-checkpoint-retention: RETAIN_ON_CANCELLATION
+        execution.checkpointing.dir: file:///opt/flink/state/checkpoints
+        state.savepoints.dir: file:///opt/flink/state/savepoints
+        restart-strategy.type: fixed-delay
+        restart-strategy.fixed-delay.attempts: 10
+        restart-strategy.fixed-delay.delay: 5 s
+    volumes:
+      - flink-state:/opt/flink/state
+    networks:
+      - flink-training
+
+networks:
+  flink-training:
+
+volumes:
+  flink-state:
